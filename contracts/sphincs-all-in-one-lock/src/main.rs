@@ -71,18 +71,13 @@ pub fn program_entry() -> i8 {
     let mut script_args_hasher = Hasher::script_args_hasher();
     script_args_hasher.update(&lock[0..4]);
 
+    // Validate multisig structure and script args hash before running expensive
+    // SLH-DSA signature verification.
     iterate_public_key_with_optional_signature(
         lock,
-        |_i, param_id, sign_flag, public_key, signature| {
+        |_i, _param_id, sign_flag, public_key, _signature| {
             script_args_hasher.update(&[sign_flag]);
             script_args_hasher.update(public_key);
-
-            if let Some(signature) = signature {
-                assert!(
-                    Error::Fips205Verify,
-                    verify(param_id, public_key, signature, &message)
-                );
-            }
         },
         lengths,
     );
@@ -93,6 +88,19 @@ pub fn program_entry() -> i8 {
         Error::ScriptArgsMismatch,
         &current_script.args().raw_data(),
         &actual_script_args_hash[..]
+    );
+
+    iterate_public_key_with_optional_signature(
+        lock,
+        |_i, param_id, _sign_flag, public_key, signature| {
+            if let Some(signature) = signature {
+                assert!(
+                    Error::Fips205Verify,
+                    verify(param_id, public_key, signature, &message)
+                );
+            }
+        },
+        lengths,
     );
 
     0

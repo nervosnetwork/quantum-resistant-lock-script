@@ -55,211 +55,117 @@ pub fn lengths(param_id: ParamId) -> (usize, usize) {
     }
 }
 
+fn verify_inner<P, const PK_LEN: usize, const SIG_LEN: usize>(
+    public_key: &[u8],
+    signature: &[u8],
+    message: &[u8],
+) -> bool
+where
+    P: SerDes<ByteArray = [u8; PK_LEN]> + Verifier<Signature = [u8; SIG_LEN]>,
+{
+    assert_eq!(Error::InvalidPubkeyLength, public_key.len(), PK_LEN);
+    let pk_bytes: &[u8; PK_LEN] = public_key.try_into().expect("parse public key length");
+    let public_key = P::try_from_bytes(pk_bytes).expect("parse public key");
+    assert_eq!(Error::InvalidSignatureLength, signature.len(), SIG_LEN);
+    let sig_bytes: &[u8; SIG_LEN] = signature.try_into().expect("parse signature length");
+    public_key.verify(message, sig_bytes, &[])
+}
+
 pub fn verify(param_id: ParamId, public_key: &[u8], signature: &[u8], message: &[u8]) -> bool {
     match param_id {
         ParamId::Sha2128F => {
             use fips205::slh_dsa_sha2_128f as slh;
-
-            assert_eq!(Error::InvalidPubkeyLength, public_key.len(), slh::PK_LEN);
-            let public_key = {
-                let mut data = [0u8; slh::PK_LEN];
-                data.copy_from_slice(public_key);
-                slh::PublicKey::try_from_bytes(&data).expect("parse public key")
-            };
-            assert_eq!(Error::InvalidSignatureLength, signature.len(), slh::SIG_LEN);
-            let signature = {
-                let mut data = [0u8; slh::SIG_LEN];
-                data.copy_from_slice(signature);
-                data
-            };
-            public_key.verify(message, &signature, &[])
+            verify_inner::<slh::PublicKey, { slh::PK_LEN }, { slh::SIG_LEN }>(
+                public_key, signature, message,
+            )
         }
         ParamId::Sha2128S => {
             use fips205::slh_dsa_sha2_128s as slh;
-
-            assert_eq!(Error::InvalidPubkeyLength, public_key.len(), slh::PK_LEN);
-            let public_key = {
-                let mut data = [0u8; slh::PK_LEN];
-                data.copy_from_slice(public_key);
-                slh::PublicKey::try_from_bytes(&data).expect("parse public key")
-            };
-            assert_eq!(Error::InvalidSignatureLength, signature.len(), slh::SIG_LEN);
-            let signature = {
-                let mut data = [0u8; slh::SIG_LEN];
-                data.copy_from_slice(signature);
-                data
-            };
-            public_key.verify(message, &signature, &[])
+            verify_inner::<slh::PublicKey, { slh::PK_LEN }, { slh::SIG_LEN }>(
+                public_key, signature, message,
+            )
         }
         ParamId::Sha2192F => {
             use fips205::slh_dsa_sha2_192f as slh;
-
-            assert_eq!(Error::InvalidPubkeyLength, public_key.len(), slh::PK_LEN);
-            let public_key = {
-                let mut data = [0u8; slh::PK_LEN];
-                data.copy_from_slice(public_key);
-                slh::PublicKey::try_from_bytes(&data).expect("parse public key")
-            };
-            assert_eq!(Error::InvalidSignatureLength, signature.len(), slh::SIG_LEN);
-            let signature = {
-                let mut data = [0u8; slh::SIG_LEN];
-                data.copy_from_slice(signature);
-                data
-            };
-            public_key.verify(message, &signature, &[])
+            verify_inner::<slh::PublicKey, { slh::PK_LEN }, { slh::SIG_LEN }>(
+                public_key, signature, message,
+            )
         }
         ParamId::Sha2192S => {
             use fips205::slh_dsa_sha2_192s as slh;
-
-            assert_eq!(Error::InvalidPubkeyLength, public_key.len(), slh::PK_LEN);
-            let public_key = {
-                let mut data = [0u8; slh::PK_LEN];
-                data.copy_from_slice(public_key);
-                slh::PublicKey::try_from_bytes(&data).expect("parse public key")
-            };
-            assert_eq!(Error::InvalidSignatureLength, signature.len(), slh::SIG_LEN);
-            let signature = {
-                let mut data = [0u8; slh::SIG_LEN];
-                data.copy_from_slice(signature);
-                data
-            };
-            public_key.verify(message, &signature, &[])
+            verify_inner::<slh::PublicKey, { slh::PK_LEN }, { slh::SIG_LEN }>(
+                public_key, signature, message,
+            )
         }
         ParamId::Sha2256F => {
             use fips205::slh_dsa_sha2_256f as slh;
-
-            assert_eq!(Error::InvalidPubkeyLength, public_key.len(), slh::PK_LEN);
-            let public_key = {
-                let mut data = [0u8; slh::PK_LEN];
-                data.copy_from_slice(public_key);
-                slh::PublicKey::try_from_bytes(&data).expect("parse public key")
-            };
-            assert_eq!(Error::InvalidSignatureLength, signature.len(), slh::SIG_LEN);
-            let signature = {
-                let mut data = [0u8; slh::SIG_LEN];
-                data.copy_from_slice(signature);
-                data
-            };
-            public_key.verify(message, &signature, &[])
+            verify_inner::<slh::PublicKey, { slh::PK_LEN }, { slh::SIG_LEN }>(
+                public_key, signature, message,
+            )
         }
         ParamId::Sha2256S => {
             use fips205::slh_dsa_sha2_256s as slh;
-
-            assert_eq!(Error::InvalidPubkeyLength, public_key.len(), slh::PK_LEN);
-            let public_key = {
-                let mut data = [0u8; slh::PK_LEN];
-                data.copy_from_slice(public_key);
-                slh::PublicKey::try_from_bytes(&data).expect("parse public key")
-            };
-            assert_eq!(Error::InvalidSignatureLength, signature.len(), slh::SIG_LEN);
-            let signature = {
-                let mut data = [0u8; slh::SIG_LEN];
-                data.copy_from_slice(signature);
-                data
-            };
-            public_key.verify(message, &signature, &[])
+            verify_inner::<slh::PublicKey, { slh::PK_LEN }, { slh::SIG_LEN }>(
+                public_key, signature, message,
+            )
         }
         ParamId::Shake128F => {
             use fips205::slh_dsa_shake_128f as slh;
-
-            assert_eq!(Error::InvalidPubkeyLength, public_key.len(), slh::PK_LEN);
-            let public_key = {
-                let mut data = [0u8; slh::PK_LEN];
-                data.copy_from_slice(public_key);
-                slh::PublicKey::try_from_bytes(&data).expect("parse public key")
-            };
-            assert_eq!(Error::InvalidSignatureLength, signature.len(), slh::SIG_LEN);
-            let signature = {
-                let mut data = [0u8; slh::SIG_LEN];
-                data.copy_from_slice(signature);
-                data
-            };
-            public_key.verify(message, &signature, &[])
+            verify_inner::<slh::PublicKey, { slh::PK_LEN }, { slh::SIG_LEN }>(
+                public_key, signature, message,
+            )
         }
         ParamId::Shake128S => {
             use fips205::slh_dsa_shake_128s as slh;
-
-            assert_eq!(Error::InvalidPubkeyLength, public_key.len(), slh::PK_LEN);
-            let public_key = {
-                let mut data = [0u8; slh::PK_LEN];
-                data.copy_from_slice(public_key);
-                slh::PublicKey::try_from_bytes(&data).expect("parse public key")
-            };
-            assert_eq!(Error::InvalidSignatureLength, signature.len(), slh::SIG_LEN);
-            let signature = {
-                let mut data = [0u8; slh::SIG_LEN];
-                data.copy_from_slice(signature);
-                data
-            };
-            public_key.verify(message, &signature, &[])
+            verify_inner::<slh::PublicKey, { slh::PK_LEN }, { slh::SIG_LEN }>(
+                public_key, signature, message,
+            )
         }
         ParamId::Shake192F => {
             use fips205::slh_dsa_shake_192f as slh;
-
-            assert_eq!(Error::InvalidPubkeyLength, public_key.len(), slh::PK_LEN);
-            let public_key = {
-                let mut data = [0u8; slh::PK_LEN];
-                data.copy_from_slice(public_key);
-                slh::PublicKey::try_from_bytes(&data).expect("parse public key")
-            };
-            assert_eq!(Error::InvalidSignatureLength, signature.len(), slh::SIG_LEN);
-            let signature = {
-                let mut data = [0u8; slh::SIG_LEN];
-                data.copy_from_slice(signature);
-                data
-            };
-            public_key.verify(message, &signature, &[])
+            verify_inner::<slh::PublicKey, { slh::PK_LEN }, { slh::SIG_LEN }>(
+                public_key, signature, message,
+            )
         }
         ParamId::Shake192S => {
             use fips205::slh_dsa_shake_192s as slh;
-
-            assert_eq!(Error::InvalidPubkeyLength, public_key.len(), slh::PK_LEN);
-            let public_key = {
-                let mut data = [0u8; slh::PK_LEN];
-                data.copy_from_slice(public_key);
-                slh::PublicKey::try_from_bytes(&data).expect("parse public key")
-            };
-            assert_eq!(Error::InvalidSignatureLength, signature.len(), slh::SIG_LEN);
-            let signature = {
-                let mut data = [0u8; slh::SIG_LEN];
-                data.copy_from_slice(signature);
-                data
-            };
-            public_key.verify(message, &signature, &[])
+            verify_inner::<slh::PublicKey, { slh::PK_LEN }, { slh::SIG_LEN }>(
+                public_key, signature, message,
+            )
         }
         ParamId::Shake256F => {
             use fips205::slh_dsa_shake_256f as slh;
-
-            assert_eq!(Error::InvalidPubkeyLength, public_key.len(), slh::PK_LEN);
-            let public_key = {
-                let mut data = [0u8; slh::PK_LEN];
-                data.copy_from_slice(public_key);
-                slh::PublicKey::try_from_bytes(&data).expect("parse public key")
-            };
-            assert_eq!(Error::InvalidSignatureLength, signature.len(), slh::SIG_LEN);
-            let signature = {
-                let mut data = [0u8; slh::SIG_LEN];
-                data.copy_from_slice(signature);
-                data
-            };
-            public_key.verify(message, &signature, &[])
+            verify_inner::<slh::PublicKey, { slh::PK_LEN }, { slh::SIG_LEN }>(
+                public_key, signature, message,
+            )
         }
         ParamId::Shake256S => {
             use fips205::slh_dsa_shake_256s as slh;
-
-            assert_eq!(Error::InvalidPubkeyLength, public_key.len(), slh::PK_LEN);
-            let public_key = {
-                let mut data = [0u8; slh::PK_LEN];
-                data.copy_from_slice(public_key);
-                slh::PublicKey::try_from_bytes(&data).expect("parse public key")
-            };
-            assert_eq!(Error::InvalidSignatureLength, signature.len(), slh::SIG_LEN);
-            let signature = {
-                let mut data = [0u8; slh::SIG_LEN];
-                data.copy_from_slice(signature);
-                data
-            };
-            public_key.verify(message, &signature, &[])
+            verify_inner::<slh::PublicKey, { slh::PK_LEN }, { slh::SIG_LEN }>(
+                public_key, signature, message,
+            )
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use fips205::traits::Signer;
+    use rand_core::OsRng;
+
+    #[test]
+    fn test_verify_zero_copy_sha2_128f() {
+        let (pk, sk) = fips205::slh_dsa_sha2_128f::try_keygen_with_rng(&mut OsRng).unwrap();
+        let msg = b"test message";
+        let sig = sk.try_sign_with_rng(&mut OsRng, msg, &[], true).unwrap();
+        let pk_bytes = pk.into_bytes();
+
+        assert!(verify(ParamId::Sha2128F, &pk_bytes, &sig, msg));
+
+        let mut bad_sig = sig;
+        bad_sig[0] ^= 0xff;
+        assert!(!verify(ParamId::Sha2128F, &pk_bytes, &bad_sig, msg));
+        assert!(!verify(ParamId::Sha2128F, &pk_bytes, &sig, b"wrong msg"));
     }
 }

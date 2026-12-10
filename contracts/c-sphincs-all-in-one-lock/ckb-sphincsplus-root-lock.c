@@ -177,6 +177,7 @@ int multisig_preliminary_check(WitnessArgsType *witness_args,
     blake2b_update(&s, pubkey, params->pk_bytes);
 
     if (MULTISIG_HAS_SIGNATURE(flag)) {
+      CHECK2(lock_bytes.size >= params->sign_bytes, ERROR_SPHINCSPLUS_WITNESS);
       mol2_advance(&lock_bytes, params->sign_bytes);
 
       CHECK2(threshold > 0, ERROR_SPHINCSPLUS_WITNESS);
@@ -299,7 +300,7 @@ int main(int argc, char *argv[]) {
      * are passed over via bytes.
      */
     uint8_t origin[1 + 4 + (2 + BLAKE2B_BLOCK_SIZE)];
-    uint8_t escaped[sizeof(origin) * 2];
+    uint8_t escaped[sizeof(origin) * 2 + 1];
 
     origin[0] = 's';
     /* Empty FIPS 205 context */
