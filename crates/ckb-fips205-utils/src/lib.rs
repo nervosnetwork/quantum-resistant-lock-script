@@ -201,14 +201,21 @@ pub fn iterate_public_key_with_optional_signature<F, G>(
 
     let mut i = 4;
     for pubkey_index in 0..pubkeys {
+        assert!(Error::LeftOverData, i < lock.len());
         let (param_id, has_signature) = destruct_flag(lock[i]);
         let sign_flag = sign_flag(lock[i]);
         let (public_key_length, signature_length) = length_fetcher(param_id);
-        let public_key = &lock[i + 1..i + 1 + public_key_length];
+        let pk_end = i
+            .checked_add(1)
+            .and_then(|v| v.checked_add(public_key_length))
+            .unwrap_or(usize::MAX);
+        assert!(Error::InvalidPubkeyLength, pk_end <= lock.len());
+        let public_key = &lock[i + 1..pk_end];
 
         if has_signature {
-            let signature =
-                &lock[i + 1 + public_key_length..i + 1 + public_key_length + signature_length];
+            let sig_end = pk_end.checked_add(signature_length).unwrap_or(usize::MAX);
+            assert!(Error::InvalidSignatureLength, sig_end <= lock.len());
+            let signature = &lock[pk_end..sig_end];
             data_processor(
                 pubkey_index as usize,
                 param_id,
@@ -219,15 +226,47 @@ pub fn iterate_public_key_with_optional_signature<F, G>(
 
             assert!(Error::ThresholdNotMet, threshold > 0);
             threshold -= 1;
-            i += 1 + public_key_length + signature_length;
+            i = sig_end;
         } else {
             data_processor(pubkey_index as usize, param_id, sign_flag, public_key, None);
 
             assert!(Error::RequireFirstNNotMet, pubkey_index >= require_first_n);
-            i += 1 + public_key_length;
+            i = pk_end;
         }
     }
 
     assert!(Error::ThresholdNotMet, threshold == 0);
     assert!(Error::LeftOverData, i == lock.len());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_iterate_valid_single_entry() {
+        let mut lock = vec![
+            0x80,
+            0x01,
+            0x01,
+            0x01,
+            construct_flag(ParamId::Sha2128F, true),
+        ];
+        lock.extend_from_slice(&[0xAA; 32]);
+        lock.extend_from_slice(&[0xBB; 17088]);
+
+        let mut count = 0;
+        iterate_public_key_with_optional_signature(
+            &lock,
+            |idx, param_id, _sign_flag, pk, sig| {
+                core::assert_eq!(idx, 0);
+                core::assert_eq!(param_id, ParamId::Sha2128F);
+                core::assert_eq!(pk.len(), 32);
+                core::assert_eq!(sig.unwrap().len(), 17088);
+                count += 1;
+            },
+            |_| (32, 17088),
+        );
+        core::assert_eq!(count, 1);
+    }
 }
