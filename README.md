@@ -65,7 +65,17 @@ This project has been audited by [ScaleBit](https://scalebit.xyz/reports/2025121
 | Parameter   | Value                                                                |
 | ----------- | -------------------------------------------------------------------- |
 | `code_hash` | `0x147ecbb5c5127d982ee1362d2c2bb4267803da2eb006d150e88af6caaa0a7eaf` |
-| `hash_type` | `data1`                                                               |
+| `hash_type` | `data2`                                                               |
 | `tx_hash`   | `0x631d9a6049fb1fc3790e89d9daf35abe535b5e754cd8c3404319319710f0b106` |
 | `index`     | `0x0`                                                                |
 | `dep_type`  | `code`                                                               |
+
+Use `data2` for new testnet addresses. It selects CKB-VM v2, which is required
+by the [mixed-parameter-set multisig path](./docs/internals.md#invocation-mode):
+that path calls `spawn`, whereas single-key and same-parameter-set verification
+use `exec` and also work with `data1`. See [CKB RFC 0049](https://github.com/nervosnetwork/rfcs/blob/master/rfcs/0049-ckb-vm-version-2/0049-ckb-vm-version-2.md).
+
+Both hash types reference the same deployed code cell. Changing the hash type
+changes the address; existing `data1` cells still need to be handled using
+their original lock script. See [Quantum Purse's testnet migration](https://github.com/quantumpurse/quantum-purse-v2/issues/23)
+for an example. The mainnet configuration is unchanged.
