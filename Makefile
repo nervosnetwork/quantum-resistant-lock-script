@@ -85,7 +85,7 @@ check:
 	cargo check $(CARGO_ARGS)
 
 clippy:
-	cargo clippy $(CARGO_ARGS) -- -A clippy::manual-is-multiple-of
+	cargo clippy $(CARGO_ARGS)
 
 fmt:
 	cargo fmt $(CARGO_ARGS)
