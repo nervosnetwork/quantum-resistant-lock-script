@@ -15,7 +15,6 @@ members = [
   "tests/precise-fuzzing/fuzz",
   "tests/sphincsplus_rust",
   "tests/validation-tests",
-  "tools/ckb-sphincs-tools",
   "tools/ckb-sphincs-utils",
 ]
 
