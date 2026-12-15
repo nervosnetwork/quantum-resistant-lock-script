@@ -2,12 +2,16 @@ name: Rust
 
 on: [push, pull_request]
 
+# Match the image pinned in scripts/reproducible_build_docker.
+env:
+  LLVM_VERSION: "19.1.7"
+
 jobs:
   build:
 
     strategy:
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm]
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
 
     runs-on: ${{ matrix.os }}
 
@@ -15,13 +19,21 @@ jobs:
     - uses: actions/checkout@v4
       with:
         submodules: "true"
-    - name: Install llvm
-      run: sudo apt update && sudo apt install -y clang llvm clang-format lld
+    - name: Install LLVM, Clang and LLD
+      run: |
+        major=${LLVM_VERSION%%.*}
+        curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
+          | sudo tee /etc/apt/keyrings/llvm.asc > /dev/null
+        echo "deb [signed-by=/etc/apt/keyrings/llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-$major main" \
+          | sudo tee /etc/apt/sources.list.d/llvm.list
+        sudo apt-get update
+        sudo apt-get install -y "clang-$major" "llvm-$major" "clang-format-$major" "lld-$major" "libclang-rt-$major-dev"
+        echo "/usr/lib/llvm-$major/bin" >> "$GITHUB_PATH"
     - uses: actions-rust-lang/setup-rust-toolchain@v1
-      with:
-        components: rustfmt, clippy
     - name: Prepare, build, test, clippy, format
-      run: make prepare build test clippy fmt
+      run: |
+        clang --version | grep -F "clang version $LLVM_VERSION"
+        make prepare build test clippy fmt
     - name: git diff
       run: git diff --exit-code
 
@@ -44,10 +56,14 @@ jobs:
     - uses: actions/checkout@v4
       with:
         submodules: true
-    - name: Install latest llvm & lld
-      run: brew install llvm lld
+    - name: Install LLVM, Clang and LLD
+      run: |
+        major=${LLVM_VERSION%%.*}
+        brew install "llvm@$major" "lld@$major"
+        echo "$(brew --prefix "llvm@$major")/bin" >> "$GITHUB_PATH"
+        echo "$(brew --prefix "lld@$major")/bin" >> "$GITHUB_PATH"
     - uses: actions-rust-lang/setup-rust-toolchain@v1
-      with:
-        components: rustfmt, clippy
     - name: Prepare, build, test, clippy
-      run: make prepare build test clippy
+      run: |
+        clang --version | grep -F "clang version $LLVM_VERSION"
+        make prepare build test clippy
